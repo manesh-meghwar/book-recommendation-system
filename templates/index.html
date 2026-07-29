@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Discover popular books and find your next favorite read.">
+    <title>BookWise — Top Books</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f7f4ed;
+            --surface: rgba(255, 255, 255, .82);
+            --surface-solid: #fff;
+            --ink: #17231e;
+            --muted: #69736e;
+            --brand: #1d674a;
+            --brand-dark: #124b35;
+            --accent: #d7ee92;
+            --line: #dedbd1;
+            --shadow: 0 18px 50px rgba(23, 35, 30, .10);
+        }
+
+        [data-theme="dark"] {
+            --bg: #111713;
+            --surface: rgba(28, 38, 33, .86);
+            --surface-solid: #1c2621;
+            --ink: #f5f3ec;
+            --muted: #aeb9b3;
+            --brand: #70c99f;
+            --brand-dark: #a8e2c4;
+            --accent: #385d3f;
+            --line: #334239;
+            --shadow: 0 18px 55px rgba(0, 0, 0, .28);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 8% 2%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 24rem),
+                var(--bg);
+            font-family: "DM Sans", sans-serif;
+            transition: background .25s, color .25s;
+        }
+
+        button, input, select { font: inherit; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        .container { width: min(1180px, calc(100% - 38px)); margin: auto; }
+
+        .nav-shell {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+            background: color-mix(in srgb, var(--bg) 86%, transparent);
+            backdrop-filter: blur(18px);
+        }
+
+        .nav {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            color: var(--ink);
+            font: 700 26px "Playfair Display", serif;
+            text-decoration: none;
+        }
+
+        .brand span { color: var(--brand); }
+        .nav-links { display: flex; align-items: center; gap: 10px; }
+        .nav-links a, .icon-button {
+            border: 0;
+            border-radius: 999px;
+            color: var(--ink);
+            background: transparent;
+            padding: 10px 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .icon-button:hover { background: var(--surface-solid); }
+        .nav-links .primary { color: #fff; background: var(--brand-dark); }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(260px, .55fr);
+            gap: 70px;
+            align-items: end;
+            padding: 88px 0 72px;
+        }
+
+        .eyebrow {
+            margin: 0 0 16px;
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+
+        h1, h2, h3 { font-family: "Playfair Display", serif; }
+        h1 {
+            max-width: 790px;
+            margin: 0;
+            font-size: clamp(48px, 7vw, 82px);
+            line-height: .98;
+            letter-spacing: -.045em;
+        }
+
+        .hero-copy {
+            max-width: 660px;
+            margin: 26px 0 0;
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .hero-card {
+            padding: 30px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-card strong {
+            display: block;
+            color: var(--brand);
+            font: 700 54px "Playfair Display", serif;
+        }
+
+        .hero-card p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; }
+
+        .discover { padding: 24px 0 90px; }
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 32px;
+            margin-bottom: 25px;
+        }
+
+        h2 { margin: 4px 0 0; font-size: clamp(34px, 5vw, 50px); }
+        .result-count { color: var(--muted); }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(260px, 1fr) auto auto;
+            gap: 12px;
+            margin-bottom: 34px;
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 52px;
+            padding: 0 16px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface-solid);
+            box-shadow: 0 8px 24px rgba(23, 35, 30, .04);
+        }
+
+        .search svg { flex: 0 0 auto; color: var(--muted); }
+        .search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            color: var(--ink);
+            background: transparent;
+        }
+
+        select, .view-controls {
+            min-height: 52px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            color: var(--ink);
+            background: var(--surface-solid);
+        }
+
+        select { padding: 0 38px 0 14px; cursor: pointer; }
+        .view-controls { display: flex; padding: 4px; }
+        .view-button {
+            border: 0;
+            border-radius: 10px;
+            padding: 8px 11px;
+            color: var(--muted);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .view-button.active { color: #fff; background: var(--brand); }
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .book-grid.list-view { grid-template-columns: 1fr 1fr; }
+        .book-grid.list-view .book-card {
+            display: grid;
+            grid-template-columns: 145px 1fr;
+        }
+
+        .book-grid.list-view .cover-wrap { height: 220px; border-radius: 16px 0 0 16px; }
+        .book-grid.list-view .card-body { padding: 24px; }
+
+        .book-card {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--surface-solid);
+            box-shadow: 0 10px 30px rgba(23, 35, 30, .06);
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s;
+            animation: reveal .45s both;
+        }
+
+        .book-card:hover {
+            transform: translateY(-7px);
+            border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+            box-shadow: var(--shadow);
+        }
+
+        .cover-wrap {
+            position: relative;
+            height: 310px;
+            overflow: hidden;
+            background: linear-gradient(145deg, var(--accent), var(--brand));
+        }
+
+        .cover-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .4s ease;
+        }
+
+        .book-card:hover img { transform: scale(1.035); }
+        .rank {
+            position: absolute;
+            top: 13px;
+            left: 13px;
+            min-width: 38px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            color: var(--ink);
+            background: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .18);
+        }
+
+        .card-body { padding: 20px; }
+        .card-body h3 {
+            display: -webkit-box;
+            min-height: 50px;
+            margin: 0 0 8px;
+            overflow: hidden;
+            font-size: 21px;
+            line-height: 1.2;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .author { margin: 0; color: var(--muted); font-size: 14px; }
+        .metrics {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .rating { color: var(--brand); }
+        .details-button {
+            width: 100%;
+            margin-top: 15px;
+            border: 0;
+            border-radius: 11px;
+            padding: 11px 14px;
+            color: var(--ink);
+            background: var(--accent);
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .details-button:hover { filter: brightness(.96); }
+        .empty {
+            display: none;
+            padding: 70px 20px;
+            border: 1px dashed var(--line);
+            border-radius: 20px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .empty h3 { margin: 0 0 8px; color: var(--ink); font-size: 28px; }
+        dialog {
+            width: min(500px, calc(100% - 30px));
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 0;
+            color: var(--ink);
+            background: var(--surface-solid);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, .3);
+        }
+
+        dialog::backdrop { background: rgba(5, 12, 9, .65); backdrop-filter: blur(5px); }
+        .modal-content { padding: 30px; }
+        .modal-top { display: flex; justify-content: space-between; gap: 20px; }
+        .modal-top h3 { margin: 5px 0 8px; font-size: 30px; }
+        .modal-close {
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            color: var(--ink);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .modal-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .modal-metrics div {
+            padding: 18px;
+            border-radius: 14px;
+            background: var(--bg);
+        }
+
+        .modal-metrics strong { display: block; margin-top: 5px; font-size: 24px; }
+        footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 35px 0 50px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer strong { color: var(--ink); }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        [hidden] { display: none !important; }
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 960px) {
+            .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 60px; }
+            .hero-card { max-width: 420px; }
+            .book-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 720px) {
+            .nav-links > a:not(.primary) { display: none; }
+            .toolbar { grid-template-columns: 1fr auto; }
+            .search { grid-column: 1 / -1; }
+            .book-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+            .book-grid.list-view { grid-template-columns: 1fr; }
+            .section-heading { display: block; }
+            .result-count { margin-top: 10px; }
+            .cover-wrap { height: 255px; }
+        }
+
+        @media (max-width: 440px) {
+            .container { width: min(100% - 24px, 1180px); }
+            .nav { min-height: 64px; }
+            .brand { font-size: 22px; }
+            .nav-links .primary { display: none; }
+            h1 { font-size: 48px; }
+            .hero { padding: 45px 0 55px; }
+            .book-grid { grid-template-columns: 1fr; }
+            .cover-wrap { height: 390px; }
+            footer { flex-direction: column; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="nav-shell">
+        <nav class="nav container" aria-label="Main navigation">
+            <a class="brand" href="/">Book<span>Wise</span></a>
+            <div class="nav-links">
+                <a href="/" aria-current="page">Discover</a>
+                <a class="primary" href="/recommend">Find similar books</a>
+                <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">☾</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero container">
+            <div>
+                <p class="eyebrow">Reader-approved collection</p>
+                <h1>Great stories deserve to be discovered.</h1>
+                <p class="hero-copy">Explore the community’s highest-rated books, search instantly, or use the recommender to find your next favorite.</p>
+            </div>
+            <aside class="hero-card" aria-label="Collection summary">
+                <strong>{{ book_name|length }}</strong>
+                <p>top-rated books selected from thousands of reader interactions.</p>
+            </aside>
+        </section>
+
+        <section class="discover container" aria-labelledby="popular-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Community favorites</p>
+                    <h2 id="popular-heading">Top books</h2>
+                </div>
+                <p class="result-count" aria-live="polite"><span id="visible-count">{{ book_name|length }}</span> books displayed</p>
+            </div>
+
+            <div class="toolbar" aria-label="Book controls">
+                <label class="search">
+                    <span class="sr-only">Search by title or author</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.6-3.6"></path>
+                    </svg>
+                    <input id="book-search" type="search" placeholder="Search title or author…" autocomplete="off">
+                </label>
+
+                <label>
+                    <span class="sr-only">Sort books</span>
+                    <select id="book-sort">
+                        <option value="rank">Sort: Top ranked</option>
+                        <option value="rating-desc">Highest rating</option>
+                        <option value="votes-desc">Most ratings</option>
+                        <option value="title-asc">Title A–Z</option>
+                    </select>
+                </label>
+
+                <div class="view-controls" aria-label="Choose book layout">
+                    <button class="view-button active" type="button" data-view="grid" aria-label="Grid view" aria-pressed="true">▦</button>
+                    <button class="view-button" type="button" data-view="list" aria-label="List view" aria-pressed="false">☷</button>
+                </div>
+            </div>
+
+            <div class="book-grid" id="book-grid">
+                {% for i in range(book_name|length) %}
+                <article
+                    class="book-card"
+                    data-index="{{ i }}"
+                    data-title="{{ book_name[i]|e }}"
+                    data-author="{{ author[i]|e }}"
+                    data-rating="{{ rating[i] }}"
+                    data-votes="{{ votes[i] }}"
+                    style="animation-delay: {{ (i % 12) * 35 }}ms"
+                >
+                    <div class="cover-wrap">
+                        <img src="{{ image[i] }}" alt="Cover of {{ book_name[i] }}" loading="lazy">
+                        <span class="rank">#{{ i + 1 }}</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>{{ book_name[i] }}</h3>
+                        <p class="author">by {{ author[i] }}</p>
+                        <div class="metrics">
+                            <span class="rating">★ {{ rating[i] }}</span>
+                            <span>{{ votes[i] }} ratings</span>
+                        </div>
+                        <button
+                            class="details-button"
+                            type="button"
+                            data-details
+                            aria-label="View details for {{ book_name[i]|e }}"
+                        >Quick details</button>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <div class="empty" id="empty-state">
+                <h3>No matching books</h3>
+                <p>Try a shorter title, another author, or clear the search.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container" id="about">
+        <strong>BookWise</strong>
+        <span>Popular books ranked from real reader feedback.</span>
+    </footer>
+
+    <dialog id="book-dialog" aria-labelledby="dialog-title">
+        <div class="modal-content">
+            <div class="modal-top">
+                <div>
+                    <p class="eyebrow">Book details</p>
+                    <h3 id="dialog-title"></h3>
+                    <p class="author" id="dialog-author"></p>
+                </div>
+                <button class="modal-close" type="button" aria-label="Close dialog">×</button>
+            </div>
+            <div class="modal-metrics">
+                <div><span>Average rating</span><strong id="dialog-rating"></strong></div>
+                <div><span>Reader votes</span><strong id="dialog-votes"></strong></div>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const grid = document.querySelector("#book-grid");
+            const cards = [...grid.querySelectorAll(".book-card")];
+            const search = document.querySelector("#book-search");
+            const sort = document.querySelector("#book-sort");
+            const count = document.querySelector("#visible-count");
+            const empty = document.querySelector("#empty-state");
+            const themeToggle = document.querySelector("#theme-toggle");
+            const viewButtons = document.querySelectorAll("[data-view]");
+            const dialog = document.querySelector("#book-dialog");
+
+            const savedTheme = localStorage.getItem("bookwise-theme");
+            const preferredDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            root.dataset.theme = savedTheme || (preferredDark ? "dark" : "light");
+
+            function updateThemeButton() {
+                const dark = root.dataset.theme === "dark";
+                themeToggle.textContent = dark ? "☀" : "☾";
+                themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+            }
+
+            themeToggle.addEventListener("click", () => {
+                root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+                localStorage.setItem("bookwise-theme", root.dataset.theme);
+                updateThemeButton();
+            });
+            updateThemeButton();
+
+            function updateBooks() {
+                const query = search.value.trim().toLocaleLowerCase();
+                let visible = cards.filter(card => {
+                    const haystack = `${card.dataset.title} ${card.dataset.author}`.toLocaleLowerCase();
+                    const match = haystack.includes(query);
+                    card.hidden = !match;
+                    return match;
+                });
+
+                const comparators = {
+                    "rank": (a, b) => Number(a.dataset.index) - Number(b.dataset.index),
+                    "rating-desc": (a, b) => Number(b.dataset.rating) - Number(a.dataset.rating),
+                    "votes-desc": (a, b) => Number(b.dataset.votes) - Number(a.dataset.votes),
+                    "title-asc": (a, b) => a.dataset.title.localeCompare(b.dataset.title)
+                };
+                visible.sort(comparators[sort.value]);
+                visible.forEach(card => grid.appendChild(card));
+                count.textContent = visible.length;
+                empty.style.display = visible.length ? "none" : "block";
+            }
+
+            search.addEventListener("input", updateBooks);
+            sort.addEventListener("change", updateBooks);
+            window.addEventListener("keydown", event => {
+                if (event.key === "/" && document.activeElement !== search) {
+                    event.preventDefault();
+                    search.focus();
+                }
+            });
+
+            viewButtons.forEach(button => {
+                button.addEventListener("click", () => {
+                    const list = button.dataset.view === "list";
+                    grid.classList.toggle("list-view", list);
+                    viewButtons.forEach(item => {
+                        const active = item === button;
+                        item.classList.toggle("active", active);
+                        item.setAttribute("aria-pressed", String(active));
+                    });
+                    localStorage.setItem("bookwise-view", list ? "list" : "grid");
+                });
+            });
+
+            const savedView = localStorage.getItem("bookwise-view");
+            if (savedView === "list") {
+                document.querySelector('[data-view="list"]').click();
+            }
+
+            cards.forEach(card => {
+                const image = card.querySelector("img");
+                image.addEventListener("error", () => {
+                    image.hidden = true;
+                    image.parentElement.setAttribute("aria-label", "Book cover unavailable");
+                });
+
+                card.querySelector("[data-details]").addEventListener("click", () => {
+                    document.querySelector("#dialog-title").textContent = card.dataset.title;
+                    document.querySelector("#dialog-author").textContent = `by ${card.dataset.author}`;
+                    document.querySelector("#dialog-rating").textContent = `★ ${card.dataset.rating}`;
+                    document.querySelector("#dialog-votes").textContent = Number(card.dataset.votes).toLocaleString();
+                    dialog.showModal();
+                });
+            });
+
+            dialog.querySelector(".modal-close").addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", event => {
+                if (event.target === dialog) dialog.close();
+            });
+        })();
+    </script>
+</body>
+</html>
